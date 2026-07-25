@@ -11,6 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "acorn": "^8.17.0",
+    "acorn-typescript": "^1.4.13",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
@@ -20,6 +22,7 @@
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
+    "@types/estree": "^1.0.9",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.4.0",
