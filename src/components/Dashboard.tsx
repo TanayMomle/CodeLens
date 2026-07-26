@@ -3,6 +3,7 @@ import { useCodeAnalysis } from '../hooks/useCodeAnalysis'
 import type { DashboardModel } from '../types/dashboard'
 import { EmptyState } from './EmptyState'
 import { ErrorState } from './ErrorState'
+import { ExportMenu } from './ExportMenu'
 import { FindingCard } from './FindingCard'
 import { LoadingState } from './LoadingState'
 import { RecommendationCard } from './RecommendationCard'
@@ -52,6 +53,9 @@ export function Dashboard() {
           {status === 'error' && <ErrorState message={error ?? 'Unknown error'} />}
           {status === 'success' && model && (
             <>
+              <div className="mb-6 flex justify-end">
+                <ExportMenu model={model} />
+              </div>
               <Results model={model} />
               <Suspense
                 fallback={
