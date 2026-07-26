@@ -1,7 +1,7 @@
-import { Parser } from 'acorn'
+import { Parser, type Comment } from 'acorn'
 import tsPlugin from 'acorn-typescript'
 import type { Program } from '../types/ast'
-import type { Language } from '../types/ir'
+import type { IRComment, Language } from '../types/ir'
 import { ACORN_OPTIONS, resolveLanguage } from './parserOptions'
 import { emptySource, syntaxError, unsupportedSyntax, type ParserError } from './parserErrors'
 
@@ -10,7 +10,7 @@ import { emptySource, syntaxError, unsupportedSyntax, type ParserError } from '.
 const TSParser = Parser.extend(tsPlugin() as unknown as Parameters<typeof Parser.extend>[0])
 
 export type ParseResult =
-  | { ok: true; ast: Program; language: Language }
+  | { ok: true; ast: Program; language: Language; comments: IRComment[] }
   | { ok: false; error: ParserError }
 
 export function parseSource(code: string, filename: string): ParseResult {
@@ -22,10 +22,26 @@ export function parseSource(code: string, filename: string): ParseResult {
     return { ok: false, error: emptySource() }
   }
   try {
-    const ast = TSParser.parse(code, ACORN_OPTIONS) as unknown as Program
-    return { ok: true, ast, language }
+    const collected: Comment[] = []
+    const ast = TSParser.parse(code, {
+      ...ACORN_OPTIONS,
+      onComment: collected,
+    }) as unknown as Program
+    return { ok: true, ast, language, comments: collected.map(toComment) }
   } catch (error) {
     return { ok: false, error: toSyntaxError(error) }
+  }
+}
+
+function toComment(comment: Comment): IRComment {
+  const loc = comment.loc!
+  return {
+    kind: comment.type === 'Block' ? 'block' : 'line',
+    value: comment.value,
+    loc: {
+      start: { line: loc.start.line, column: loc.start.column },
+      end: { line: loc.end.line, column: loc.end.column },
+    },
   }
 }
 

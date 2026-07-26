@@ -8,7 +8,7 @@ function build(code: string, filename = 'sample.ts'): IRFile {
   if (!result.ok) {
     throw new Error(`parse failed: ${result.error.message}`)
   }
-  return buildIR(result.ast, { path: filename, language: result.language })
+  return buildIR(result.ast, { path: filename, language: result.language }, result.comments)
 }
 
 describe('buildIR', () => {

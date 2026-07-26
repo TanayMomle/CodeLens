@@ -1,14 +1,23 @@
 import type { Node, Program } from '../types/ast'
 import type {
+  IRAssignment,
+  IRCall,
   IRClass,
+  IRComment,
+  IRControlFlow,
   IRExport,
   IRFile,
   IRFileInfo,
   IRFunction,
   IRImport,
+  IRLogicalOperator,
   IRVariable,
 } from '../types/ir'
 import {
+  classifyAssignment,
+  classifyCall,
+  classifyControlFlow,
+  classifyLogical,
   createIdFactory,
   normalizeClass,
   normalizeExport,
@@ -26,8 +35,16 @@ interface Collectors {
   variables: IRVariable[]
 }
 
+interface AnalysisInputs {
+  controlFlow: IRControlFlow[]
+  logicalOperators: IRLogicalOperator[]
+  calls: IRCall[]
+  assignments: IRAssignment[]
+}
+
 interface BuildContext {
   collectors: Collectors
+  analysis: AnalysisInputs
   skip: Set<Node>
   ids: IdFactory
   executableLines: Set<number>
@@ -65,10 +82,22 @@ function childNodes(node: Node): Node[] {
   return children
 }
 
-function walk(node: Node, context: BuildContext): void {
+function collectAnalysisInputs(node: Node, parent: Node | null, analysis: AnalysisInputs): void {
+  const controlFlow = classifyControlFlow(node, parent)
+  if (controlFlow) analysis.controlFlow.push(controlFlow)
+  const logical = classifyLogical(node)
+  if (logical) analysis.logicalOperators.push(logical)
+  const call = classifyCall(node)
+  if (call) analysis.calls.push(call)
+  const assignment = classifyAssignment(node)
+  if (assignment) analysis.assignments.push(assignment)
+}
+
+function walk(node: Node, context: BuildContext, parent: Node | null): void {
   if (node.loc && isExecutableStatement(node.type)) {
     context.executableLines.add(node.loc.start.line)
   }
+  collectAnalysisInputs(node, parent, context.analysis)
 
   switch (node.type) {
     case 'ImportDeclaration':
@@ -103,18 +132,19 @@ function walk(node: Node, context: BuildContext): void {
   }
 
   for (const child of childNodes(node)) {
-    walk(child, context)
+    walk(child, context, node)
   }
 }
 
-export function buildIR(ast: Program, file: IRFileInfo): IRFile {
+export function buildIR(ast: Program, file: IRFileInfo, comments: IRComment[]): IRFile {
   const context: BuildContext = {
     collectors: { functions: [], classes: [], imports: [], exports: [], variables: [] },
+    analysis: { controlFlow: [], logicalOperators: [], calls: [], assignments: [] },
     skip: new Set<Node>(),
     ids: createIdFactory(),
     executableLines: new Set<number>(),
   }
-  walk(ast, context)
+  walk(ast, context, null)
   return {
     path: file.path,
     language: file.language,
@@ -125,5 +155,10 @@ export function buildIR(ast: Program, file: IRFileInfo): IRFile {
     imports: context.collectors.imports,
     exports: context.collectors.exports,
     variables: context.collectors.variables,
+    controlFlow: context.analysis.controlFlow,
+    logicalOperators: context.analysis.logicalOperators,
+    comments,
+    calls: context.analysis.calls,
+    assignments: context.analysis.assignments,
   }
 }

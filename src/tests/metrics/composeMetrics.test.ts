@@ -10,7 +10,7 @@ function irFor(code: string, filename = 'sample.ts'): IRFile {
   if (!parsed.ok) {
     throw new Error(`parse failed: ${parsed.error.message}`)
   }
-  return buildIR(parsed.ast, { path: filename, language: parsed.language })
+  return buildIR(parsed.ast, { path: filename, language: parsed.language }, parsed.comments)
 }
 
 function metricsFor(code: string, filename = 'sample.ts'): MetricResult {
@@ -29,6 +29,11 @@ describe('composeMetrics', () => {
       imports: [],
       exports: [],
       variables: [],
+      controlFlow: [],
+      logicalOperators: [],
+      comments: [],
+      calls: [],
+      assignments: [],
     }
     expect(composeMetrics(emptyIr)).toEqual({
       repository: { functions: 0, classes: 0, methods: 0, imports: 0, exports: 0, variables: 0 },

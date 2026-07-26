@@ -15,10 +15,14 @@ import type {
   VariableDeclaration,
 } from '../types/ast'
 import type {
+  IRAssignment,
+  IRCall,
   IRClass,
+  IRControlFlow,
   IRExport,
   IRFunction,
   IRImport,
+  IRLogicalOperator,
   IRMethod,
   IRVariable,
   Location,
@@ -196,4 +200,74 @@ function declarationNames(declaration: Declaration): string[] {
     return declaration.id ? [declaration.id.name] : []
   }
   return []
+}
+
+export function classifyControlFlow(node: Node, parent: Node | null): IRControlFlow | null {
+  switch (node.type) {
+    case 'IfStatement': {
+      const isElseIf = parent !== null && parent.type === 'IfStatement' && parent.alternate === node
+      return { kind: isElseIf ? 'else-if' : 'if', loc: toLocation(node) }
+    }
+    case 'SwitchCase':
+      return node.test === null ? null : { kind: 'switch-case', loc: toLocation(node) }
+    case 'ForStatement':
+      return { kind: 'for', loc: toLocation(node) }
+    case 'ForInStatement':
+      return { kind: 'for-in', loc: toLocation(node) }
+    case 'ForOfStatement':
+      return { kind: 'for-of', loc: toLocation(node) }
+    case 'WhileStatement':
+      return { kind: 'while', loc: toLocation(node) }
+    case 'DoWhileStatement':
+      return { kind: 'do-while', loc: toLocation(node) }
+    case 'CatchClause':
+      return { kind: 'catch', loc: toLocation(node) }
+    default:
+      return null
+  }
+}
+
+export function classifyLogical(node: Node): IRLogicalOperator | null {
+  if (node.type !== 'LogicalExpression') {
+    return null
+  }
+  switch (node.operator) {
+    case '&&':
+      return { operator: 'and', loc: toLocation(node) }
+    case '||':
+      return { operator: 'or', loc: toLocation(node) }
+    case '??':
+      return { operator: 'nullish', loc: toLocation(node) }
+    default:
+      return null
+  }
+}
+
+export function classifyCall(node: Node): IRCall | null {
+  if (node.type !== 'CallExpression' && node.type !== 'NewExpression') {
+    return null
+  }
+  return { callee: staticName(node.callee), loc: toLocation(node) }
+}
+
+export function classifyAssignment(node: Node): IRAssignment | null {
+  if (node.type !== 'AssignmentExpression') {
+    return null
+  }
+  const { left } = node
+  if (left.type === 'MemberExpression' && !left.computed && left.property.type === 'Identifier') {
+    return { property: left.property.name, loc: toLocation(node) }
+  }
+  return null
+}
+
+function staticName(node: Node): string | null {
+  if (node.type === 'Identifier') {
+    return node.name
+  }
+  if (node.type === 'MemberExpression' && !node.computed && node.property.type === 'Identifier') {
+    const object = staticName(node.object)
+    return object === null ? null : `${object}.${node.property.name}`
+  }
+  return null
 }

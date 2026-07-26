@@ -14,6 +14,20 @@ export type MethodKind = 'constructor' | 'method' | 'get' | 'set'
 export type VariableKind = 'var' | 'let' | 'const' | 'using' | 'await using'
 export type ExportKind = 'named' | 'default' | 'all'
 
+export type ControlFlowKind =
+  | 'if'
+  | 'else-if'
+  | 'switch-case'
+  | 'for'
+  | 'for-in'
+  | 'for-of'
+  | 'while'
+  | 'do-while'
+  | 'catch'
+
+export type LogicalOperator = 'and' | 'or' | 'nullish'
+export type CommentKind = 'line' | 'block'
+
 export interface IRFunction {
   id: string
   name: string | null
@@ -63,6 +77,32 @@ export interface IRVariable {
   loc: Location
 }
 
+export interface IRControlFlow {
+  kind: ControlFlowKind
+  loc: Location
+}
+
+export interface IRLogicalOperator {
+  operator: LogicalOperator
+  loc: Location
+}
+
+export interface IRComment {
+  kind: CommentKind
+  value: string
+  loc: Location
+}
+
+export interface IRCall {
+  callee: string | null
+  loc: Location
+}
+
+export interface IRAssignment {
+  property: string
+  loc: Location
+}
+
 export interface IRFileInfo {
   path: string
   language: Language
@@ -76,4 +116,9 @@ export interface IRFile extends IRFileInfo {
   imports: IRImport[]
   exports: IRExport[]
   variables: IRVariable[]
+  controlFlow: IRControlFlow[]
+  logicalOperators: IRLogicalOperator[]
+  comments: IRComment[]
+  calls: IRCall[]
+  assignments: IRAssignment[]
 }
