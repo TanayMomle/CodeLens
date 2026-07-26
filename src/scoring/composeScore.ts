@@ -1,6 +1,7 @@
 import type { AnalysisResult } from '../types/analysis'
 import type { MetricResult } from '../types/metrics'
 import type { CategoryScore, Deduction, PortfolioScore, ScoreCategory } from '../types/scoring'
+import { deepFreeze } from '../utils/deepFreeze'
 import { SCORING_CONFIG, type ScoringConfig } from './config'
 import { complexityDeductions } from './complexityScore'
 import { maintainabilityDeductions } from './maintainabilityScore'
@@ -40,14 +41,4 @@ function toCategory(
 
 function clamp(value: number): number {
   return Math.max(0, Math.min(100, value))
-}
-
-function deepFreeze<T>(value: T): T {
-  if (value !== null && typeof value === 'object') {
-    for (const key of Object.keys(value)) {
-      deepFreeze((value as Record<string, unknown>)[key])
-    }
-    Object.freeze(value)
-  }
-  return value
 }

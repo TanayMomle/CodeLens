@@ -1,5 +1,6 @@
 import type { IRFile } from '../types/ir'
 import type { MetricResult } from '../types/metrics'
+import { deepFreeze } from '../utils/deepFreeze'
 import { aggregateMetrics } from './aggregateMetrics'
 import { classMetrics } from './classMetrics'
 import { countImports } from './importMetrics'
@@ -20,14 +21,4 @@ export function composeMetrics(ir: IRFile): MetricResult {
     file: fileMetrics(ir),
   }
   return deepFreeze(result)
-}
-
-function deepFreeze<T>(value: T): T {
-  if (value !== null && typeof value === 'object') {
-    for (const key of Object.keys(value)) {
-      deepFreeze((value as Record<string, unknown>)[key])
-    }
-    Object.freeze(value)
-  }
-  return value
 }
