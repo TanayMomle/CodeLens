@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useCodeAnalysis } from '../hooks/useCodeAnalysis'
 import type { DashboardModel } from '../types/dashboard'
 import { EmptyState } from './EmptyState'
@@ -9,6 +9,8 @@ import { RecommendationCard } from './RecommendationCard'
 import { ScoreCard } from './ScoreCard'
 import { SummaryCard } from './SummaryCard'
 import { UploadPanel } from './UploadPanel'
+
+const DashboardCharts = lazy(() => import('./charts/DashboardCharts'))
 
 const DEFAULT_FILENAME = 'input.tsx'
 
@@ -48,7 +50,20 @@ export function Dashboard() {
           {status === 'idle' && <EmptyState />}
           {status === 'loading' && <LoadingState />}
           {status === 'error' && <ErrorState message={error ?? 'Unknown error'} />}
-          {status === 'success' && model && <Results model={model} />}
+          {status === 'success' && model && (
+            <>
+              <Results model={model} />
+              <Suspense
+                fallback={
+                  <div className="mt-8">
+                    <LoadingState />
+                  </div>
+                }
+              >
+                <DashboardCharts model={model} />
+              </Suspense>
+            </>
+          )}
         </main>
       </div>
     </div>
