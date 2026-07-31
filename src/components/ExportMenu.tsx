@@ -4,7 +4,7 @@ import type { DashboardModel } from '../types/dashboard'
 import type { ExportFile } from '../types/export'
 
 const BUTTON_CLASS =
-  'rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm font-medium text-slate-100 hover:bg-slate-700'
+  'rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm font-medium text-slate-100 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950'
 
 function downloadFile(file: ExportFile): void {
   const blob = new Blob([file.content], { type: file.mimeType })

@@ -12,7 +12,7 @@ export function RecommendationCard({ recommendation }: { recommendation: Recomme
   return (
     <article className="rounded-lg border border-slate-800 bg-slate-900 p-4">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="font-medium text-slate-100">{recommendation.title}</h3>
+        <h3 className="min-w-0 break-words font-medium text-slate-100">{recommendation.title}</h3>
         <span
           className={`shrink-0 rounded px-2 py-0.5 text-xs font-medium ${
             PRIORITY_CLASS[recommendation.priority]

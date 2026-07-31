@@ -13,7 +13,7 @@ import type { RecommendationResult } from '../types/recommendations'
 import type { PortfolioScore } from '../types/scoring'
 import { capitalize, percent, scoreBand } from '../utils/format'
 
-export type AnalysisStatus = 'idle' | 'loading' | 'success' | 'error'
+type AnalysisStatus = 'idle' | 'loading' | 'success' | 'error'
 
 interface CodeAnalysisState {
   status: AnalysisStatus
@@ -42,11 +42,7 @@ export function useCodeAnalysis() {
     }, 0)
   }, [])
 
-  const reset = useCallback(() => {
-    setState(IDLE)
-  }, [])
-
-  return { ...state, analyze, reset }
+  return { ...state, analyze }
 }
 
 type PipelineOutcome = { ok: true; model: DashboardModel } | { ok: false; error: string }

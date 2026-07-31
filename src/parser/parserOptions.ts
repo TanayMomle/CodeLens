@@ -7,7 +7,7 @@ export const ACORN_OPTIONS: Options = {
   locations: true,
 }
 
-export function fileExtension(filename: string): string {
+function fileExtension(filename: string): string {
   const lastSlash = Math.max(filename.lastIndexOf('/'), filename.lastIndexOf('\\'))
   const lastDot = filename.lastIndexOf('.')
   if (lastDot <= lastSlash + 1) return ''

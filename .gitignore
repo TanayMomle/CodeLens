@@ -17,8 +17,11 @@ coverage
 
 # Local env files
 *.local
+.env
+.env.*
+!.env.example
 
-# Claude Code local settings
+# Local tool settings
 .claude/settings.local.json
 
 # Editor directories and files

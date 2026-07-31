@@ -11,9 +11,9 @@ export function FindingCard({ finding }: { finding: Finding }) {
   return (
     <article className="rounded-lg border border-slate-800 bg-slate-900 p-4">
       <div className="flex items-center justify-between gap-3">
-        <span className="font-mono text-sm text-slate-100">{finding.rule}</span>
+        <span className="min-w-0 break-all font-mono text-sm text-slate-100">{finding.rule}</span>
         <span
-          className={`rounded px-2 py-0.5 text-xs font-medium ${SEVERITY_CLASS[finding.severity]}`}
+          className={`shrink-0 rounded px-2 py-0.5 text-xs font-medium ${SEVERITY_CLASS[finding.severity]}`}
         >
           {capitalize(finding.severity)}
         </span>
