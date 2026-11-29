@@ -64,6 +64,17 @@ describe('csvExport', () => {
     expect(file.content).toContain('"He said ""hi"", then <script>alert(1)</script>"')
     expect(csvExport(model()).content).toBe(file.content)
   })
+
+  it('neutralizes formula-like text cells and quotes carriage returns', () => {
+    const formula = { ...finding(), evidence: '=HYPERLINK("http://x","y")' }
+    const atSign = { ...finding(), evidence: '@SUM(A1)' }
+    const carriage = { ...finding(), evidence: 'a\rb' }
+    const content = csvExport(model({ securityFindings: [formula, atSign, carriage] })).content
+    expect(content).toContain(`"'=HYPERLINK(""http://x"",""y"")"`)
+    expect(content).toContain(",'@SUM(A1)")
+    expect(content).toContain('"a\rb"')
+    expect(content).toContain('Category,Security,60,15')
+  })
 })
 
 describe('htmlExport', () => {

@@ -54,6 +54,7 @@ function row(cells: (string | number)[]): string {
 }
 
 function cell(value: string | number): string {
-  const text = String(value)
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+  // Neutralize spreadsheet formula injection for text cells (e.g. evidence copied from source code).
+  const text = typeof value === 'string' && /^[=+\-@\t\r]/.test(value) ? `'${value}` : String(value)
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
